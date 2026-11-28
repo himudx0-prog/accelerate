@@ -1,4 +1,4 @@
-.PHONY: quality style test docs utils
+.PHONY: quality style test docs utils benchmark
 
 check_dirs := .
 
@@ -63,6 +63,10 @@ test_checkpoint_epoch:
 
 test_checkpoint_step:
 	python -m pytest -s -v ./tests/test_examples.py::FeatureExamplesTests -k "by_step" $(if $(IS_GITHUB_CI),--report-log "$(PYTORCH_VERSION)_checkpoint_step.log",)
+
+# CPU micro-benchmarks, measured by CodSpeed in CI (see benchmarks/micro/README.md)
+benchmark:
+	python -m pytest ./benchmarks/micro --codspeed
 
 # Same as test but used to install only the base dependencies
 test_prod:
