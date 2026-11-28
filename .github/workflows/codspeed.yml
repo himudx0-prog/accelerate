@@ -1,0 +1,38 @@
+name: CodSpeed Benchmarks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  # `workflow_dispatch` allows CodSpeed to trigger backtest
+  # performance analysis in order to generate initial data.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  benchmarks:
+    name: Run benchmarks
+    permissions:
+      contents: read
+      id-token: write # OIDC authentication with CodSpeed
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    # Python 3.12+ is needed for CodSpeed to collect flame graphs of Python code.
+    - name: Set up Python 3.12
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+        cache-dependency-path: 'setup.py'
+    - name: Install the library
+      run: |
+        pip install torch --index-url https://download.pytorch.org/whl/cpu
+        pip install -e .[test_prod] pytest-codspeed
+    - name: Run benchmarks
+      uses: CodSpeedHQ/action@b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c # v5.8.0
+      with:
+        mode: simulation
+        run: make benchmark
